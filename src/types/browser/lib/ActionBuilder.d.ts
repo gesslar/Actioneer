@@ -1,3 +1,54 @@
+import ActionWrapper from "./ActionWrapper.js";
+import ActionHooks from "./ActionHooks.js";
+import type { default as ActionRunner } from "./ActionRunner.js";
+export type DebugFn = (message: string, level?: number, ...args: Array<unknown>) => void;
+export type ActionBuilderAction = {
+    /**
+     * - Function invoked during {@link ActionBuilder} to register activities.
+     */
+    setup: (builder: ActionBuilder) => void;
+    /**
+     * - Optional tag to reuse when reconstructing builders.
+     */
+    tag?: symbol;
+};
+export type ActionBuilderConfig = {
+    /**
+     * - Optional tag for the builder instance.
+     */
+    tag?: symbol;
+    /**
+     * - Logger used by the pipeline internals.
+     */
+    debug?: DebugFn;
+};
+export type ActivityDefinition = {
+    /**
+     * - Parent action instance when available.
+     */
+    action: ActionBuilderAction | null;
+    /**
+     * - Logger function.
+     */
+    debug: DebugFn | null;
+    /**
+     * - Activity identifier.
+     */
+    name: string | symbol;
+    /**
+     * - Operation to execute.
+     */
+    op: ActionFunction | import("./ActionWrapper.js").default;
+    /**
+     * - Optional kind flags from {@link ACTIVITY}.
+     */
+    kind?: number;
+    /**
+     * - Loop predicate.
+     */
+    pred?: (context: unknown) => boolean | Promise<boolean>;
+};
+export type ActionFunction = (context: unknown) => unknown | Promise<unknown>;
 /**
  * Type imports and definitions.
  *
@@ -44,6 +95,7 @@
  * @class ActionBuilder
  */
 export default class ActionBuilder {
+    #private;
     /**
      * The ActionHooks class used to resolve hooks. Defaults to the
      * browser-compatible implementation (pre-instantiated hooks only). The Node
@@ -75,7 +127,6 @@ export default class ActionBuilder {
      * @param {ActionFunction} op - Operation to execute once.
      * @returns {ActionBuilder}
      */
-    do(name: string | symbol, op: ActionFunction): ActionBuilder;
     /**
      * @overload
      * @param {string|symbol} name - Activity name
@@ -83,7 +134,6 @@ export default class ActionBuilder {
      * @param {(context: unknown) => boolean|Promise<boolean>} pred - Predicate to evaluate for control flow.
      * @returns {ActionBuilder}
      */
-    do(name: string | symbol, kind: number, pred: (context: unknown) => boolean | Promise<boolean>): ActionBuilder;
     /**
      * @overload
      * @param {string|symbol} name - Activity name
@@ -92,7 +142,6 @@ export default class ActionBuilder {
      * @param {ActionFunction|ActionBuilder} op - Operation or nested builder to execute.
      * @returns {ActionBuilder}
      */
-    do(name: string | symbol, kind: number, pred: (context: unknown) => boolean | Promise<boolean>, op: ActionFunction | ActionBuilder): ActionBuilder;
     /**
      * @overload
      * @param {string|symbol} name - Activity name
@@ -101,6 +150,151 @@ export default class ActionBuilder {
      * @param {(originalContext: unknown, splitResults: unknown) => unknown} rejoiner - Rejoiner function for SPLIT mode.
      * @param {ActionFunction|ActionBuilder} op - Operation or nested builder to execute.
      * @returns {ActionBuilder}
+     */
+    /**
+     * Handles runtime dispatch across the documented overloads.
+     *
+     * @param {string|symbol} name - Activity name
+     * @param {...unknown} args - See overloads
+     * @returns {ActionBuilder} - The builder instance for chaining
+     */
+    do(name: string | symbol, op: ActionFunction): ActionBuilder;
+    /**
+     * Register an activity that the runner can execute.
+     *
+     * Overloads:
+     * - do(name, op) - Simple once-off activity
+     * - do(name, kind, pred) - BREAK/CONTINUE control flow (no op, just predicate)
+     * - do(name, kind, pred, opOrWrapper) - WHILE/UNTIL/IF with predicate and operation
+     * - do(name, kind, splitter, rejoiner, opOrWrapper) - SPLIT with parallel execution
+     *
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {ActionFunction} op - Operation to execute once.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {number} kind - ACTIVITY.BREAK or ACTIVITY.CONTINUE flag.
+     * @param {(context: unknown) => boolean|Promise<boolean>} pred - Predicate to evaluate for control flow.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {number} kind - Activity kind (WHILE, UNTIL, or IF) from {@link ACTIVITY}.
+     * @param {(context: unknown) => boolean|Promise<boolean>} pred - Predicate executed before/after the op.
+     * @param {ActionFunction|ActionBuilder} op - Operation or nested builder to execute.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {number} kind - ACTIVITY.SPLIT flag.
+     * @param {(context: unknown) => unknown} splitter - Splitter function for SPLIT mode.
+     * @param {(originalContext: unknown, splitResults: unknown) => unknown} rejoiner - Rejoiner function for SPLIT mode.
+     * @param {ActionFunction|ActionBuilder} op - Operation or nested builder to execute.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * Handles runtime dispatch across the documented overloads.
+     *
+     * @param {string|symbol} name - Activity name
+     * @param {...unknown} args - See overloads
+     * @returns {ActionBuilder} - The builder instance for chaining
+     */
+    do(name: string | symbol, kind: number, pred: (context: unknown) => boolean | Promise<boolean>): ActionBuilder;
+    /**
+     * Register an activity that the runner can execute.
+     *
+     * Overloads:
+     * - do(name, op) - Simple once-off activity
+     * - do(name, kind, pred) - BREAK/CONTINUE control flow (no op, just predicate)
+     * - do(name, kind, pred, opOrWrapper) - WHILE/UNTIL/IF with predicate and operation
+     * - do(name, kind, splitter, rejoiner, opOrWrapper) - SPLIT with parallel execution
+     *
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {ActionFunction} op - Operation to execute once.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {number} kind - ACTIVITY.BREAK or ACTIVITY.CONTINUE flag.
+     * @param {(context: unknown) => boolean|Promise<boolean>} pred - Predicate to evaluate for control flow.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {number} kind - Activity kind (WHILE, UNTIL, or IF) from {@link ACTIVITY}.
+     * @param {(context: unknown) => boolean|Promise<boolean>} pred - Predicate executed before/after the op.
+     * @param {ActionFunction|ActionBuilder} op - Operation or nested builder to execute.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {number} kind - ACTIVITY.SPLIT flag.
+     * @param {(context: unknown) => unknown} splitter - Splitter function for SPLIT mode.
+     * @param {(originalContext: unknown, splitResults: unknown) => unknown} rejoiner - Rejoiner function for SPLIT mode.
+     * @param {ActionFunction|ActionBuilder} op - Operation or nested builder to execute.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * Handles runtime dispatch across the documented overloads.
+     *
+     * @param {string|symbol} name - Activity name
+     * @param {...unknown} args - See overloads
+     * @returns {ActionBuilder} - The builder instance for chaining
+     */
+    do(name: string | symbol, kind: number, pred: (context: unknown) => boolean | Promise<boolean>, op: ActionFunction | ActionBuilder): ActionBuilder;
+    /**
+     * Register an activity that the runner can execute.
+     *
+     * Overloads:
+     * - do(name, op) - Simple once-off activity
+     * - do(name, kind, pred) - BREAK/CONTINUE control flow (no op, just predicate)
+     * - do(name, kind, pred, opOrWrapper) - WHILE/UNTIL/IF with predicate and operation
+     * - do(name, kind, splitter, rejoiner, opOrWrapper) - SPLIT with parallel execution
+     *
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {ActionFunction} op - Operation to execute once.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {number} kind - ACTIVITY.BREAK or ACTIVITY.CONTINUE flag.
+     * @param {(context: unknown) => boolean|Promise<boolean>} pred - Predicate to evaluate for control flow.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {number} kind - Activity kind (WHILE, UNTIL, or IF) from {@link ACTIVITY}.
+     * @param {(context: unknown) => boolean|Promise<boolean>} pred - Predicate executed before/after the op.
+     * @param {ActionFunction|ActionBuilder} op - Operation or nested builder to execute.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * @overload
+     * @param {string|symbol} name - Activity name
+     * @param {number} kind - ACTIVITY.SPLIT flag.
+     * @param {(context: unknown) => unknown} splitter - Splitter function for SPLIT mode.
+     * @param {(originalContext: unknown, splitResults: unknown) => unknown} rejoiner - Rejoiner function for SPLIT mode.
+     * @param {ActionFunction|ActionBuilder} op - Operation or nested builder to execute.
+     * @returns {ActionBuilder}
+     */
+    /**
+     * Handles runtime dispatch across the documented overloads.
+     *
+     * @param {string|symbol} name - Activity name
+     * @param {...unknown} args - See overloads
+     * @returns {ActionBuilder} - The builder instance for chaining
      */
     do(name: string | symbol, kind: number, splitter: (context: unknown) => unknown, rejoiner: (originalContext: unknown, splitResults: unknown) => unknown, op: ActionFunction | ActionBuilder): ActionBuilder;
     /**
@@ -136,6 +330,13 @@ export default class ActionBuilder {
      */
     done(callback: ActionFunction): ActionBuilder;
     /**
+     * Validates that an activity name has not been reused.
+     *
+     * @private
+     * @param {string|symbol} name Activity identifier.
+     */
+    private #dupeActivityCheck;
+    /**
      * Finalises the builder and returns a payload that can be consumed by the
      * runner.
      *
@@ -150,72 +351,5 @@ export default class ActionBuilder {
      * @returns {object|Function|null} Raw hooks value, or null if not configured.
      */
     get hooks(): object | Function | null;
-    #private;
 }
-/**
- * Type imports and definitions.
- */
-export type DebugFn = (message: string, level?: number, ...args: Array<unknown>) => void;
-/**
- * Type imports and definitions.
- */
-export type ActionBuilderAction = {
-    /**
-     * - Function invoked during {@link ActionBuilder} to register activities.
-     */
-    setup: (builder: ActionBuilder) => void;
-    /**
-     * - Optional tag to reuse when reconstructing builders.
-     */
-    tag?: symbol | undefined;
-};
-/**
- * Type imports and definitions.
- */
-export type ActionBuilderConfig = {
-    /**
-     * - Optional tag for the builder instance.
-     */
-    tag?: symbol | undefined;
-    /**
-     * - Logger used by the pipeline internals.
-     */
-    debug?: DebugFn | undefined;
-};
-/**
- * Type imports and definitions.
- */
-export type ActivityDefinition = {
-    /**
-     * - Parent action instance when available.
-     */
-    action: ActionBuilderAction | null;
-    /**
-     * - Logger function.
-     */
-    debug: DebugFn | null;
-    /**
-     * - Activity identifier.
-     */
-    name: string | symbol;
-    /**
-     * - Operation to execute.
-     */
-    op: ActionFunction | import("./ActionWrapper.js").default;
-    /**
-     * - Optional kind flags from {@link ACTIVITY}.
-     */
-    kind?: number | undefined;
-    /**
-     * - Loop predicate.
-     */
-    pred?: ((context: unknown) => boolean | Promise<boolean>) | undefined;
-};
-/**
- * Type imports and definitions.
- */
-export type ActionFunction = (context: unknown) => unknown | Promise<unknown>;
-import ActionHooks from "./ActionHooks.js";
-import type { default as ActionRunner } from "./ActionRunner.js";
-import ActionWrapper from "./ActionWrapper.js";
 //# sourceMappingURL=ActionBuilder.d.ts.map

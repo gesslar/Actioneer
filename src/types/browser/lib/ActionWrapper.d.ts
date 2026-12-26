@@ -1,3 +1,30 @@
+import Activity from "./Activity.js";
+export type WrappedActivityConfig = {
+    /**
+     * Activity identifier used by hooks/logs.
+     */
+    name: string | symbol;
+    /**
+     * Operation or nested wrapper to execute.
+     */
+    op: (context: unknown) => unknown | Promise<unknown> | ActionWrapper;
+    /**
+     * Optional loop semantic flags.
+     */
+    kind?: number;
+    /**
+     * Predicate tied to WHILE/UNTIL semantics.
+     */
+    pred?: (context: unknown) => boolean | Promise<boolean>;
+    /**
+     * Parent action instance supplied when invoking the op.
+     */
+    action?: unknown;
+    /**
+     * Optional logger reference.
+     */
+    debug?: (message: string, level?: number, ...args: Array<unknown>) => void;
+};
 /**
  * Type imports
  *
@@ -16,6 +43,7 @@
  * Thin wrapper that materialises {@link Activity} instances on demand.
  */
 export default class ActionWrapper {
+    #private;
     /**
      * Create a wrapper from the builder payload.
      *
@@ -30,7 +58,7 @@ export default class ActionWrapper {
         activities: Map<string | symbol, WrappedActivityConfig>;
         debug: (message: string, level?: number, ...args: Array<unknown>) => void;
         hooks: import("./ActionHooks.js").default | null;
-        done?: ((context: unknown) => unknown | Promise<unknown>) | null | undefined;
+        done?: ((context: unknown) => unknown | Promise<unknown>) | null;
         action?: unknown;
     });
     /**
@@ -64,33 +92,5 @@ export default class ActionWrapper {
      * @returns {import("./ActionHooks.js").default?} Hooks manager or null.
      */
     get hooks(): import("./ActionHooks.js").default | null;
-    #private;
 }
-export type WrappedActivityConfig = {
-    /**
-     * Activity identifier used by hooks/logs.
-     */
-    name: string | symbol;
-    /**
-     * Operation or nested wrapper to execute.
-     */
-    op: (context: unknown) => unknown | Promise<unknown> | ActionWrapper;
-    /**
-     * Optional loop semantic flags.
-     */
-    kind?: number | undefined;
-    /**
-     * Predicate tied to WHILE/UNTIL semantics.
-     */
-    pred?: ((context: unknown) => boolean | Promise<boolean>) | undefined;
-    /**
-     * Parent action instance supplied when invoking the op.
-     */
-    action?: unknown;
-    /**
-     * Optional logger reference.
-     */
-    debug?: ((message: string, level?: number, ...args: Array<unknown>) => void) | undefined;
-};
-import Activity from "./Activity.js";
 //# sourceMappingURL=ActionWrapper.d.ts.map

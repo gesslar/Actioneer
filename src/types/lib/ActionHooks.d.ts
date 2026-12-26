@@ -1,3 +1,46 @@
+import { FileObject } from "@gesslar/toolkit";
+import { ActionHooks as BrowserActionHooks } from "../browser/index.js";
+export type ActionHooksConfig = {
+    /**
+     * Path to the hooks file
+     */
+    hooksFile?: string;
+    /**
+     * Name of the hooks class to instantiate
+     */
+    hooksKind?: string;
+    /**
+     * Pre-instantiated hooks object
+     */
+    hooks?: object;
+    /**
+     * Timeout for hook execution
+     */
+    timeout?: number;
+};
+export type DebugFn = (message: string, level?: number, ...args: Array<unknown>) => void;
+export type NodeActionHooksConfig = {
+    /**
+     * Action identifier shared between runner and hooks.
+     */
+    actionKind: string;
+    /**
+     * File handle used to import the hooks module.
+     */
+    hooksFile?: FileObject;
+    /**
+     * Already-instantiated hooks implementation (skips loading).
+     */
+    hooks?: unknown;
+    /**
+     * Timeout applied to hook execution in milliseconds.
+     */
+    hookTimeout?: number;
+    /**
+     * Logger to emit diagnostics.
+     */
+    debug: DebugFn;
+};
 /**
  * @typedef {(message: string, level?: number, ...args: Array<unknown>) => void} DebugFn
  */
@@ -14,6 +57,19 @@
  * Inherits all browser functionality and adds FileObject-based hook import capability.
  */
 export default class ActionHooks extends BrowserActionHooks {
+    #private;
+    /**
+     * Creates a new ActionHook instance.
+     *
+     * @param {NodeActionHooksConfig} config Configuration values describing how to load the hooks.
+     */
+    constructor({ actionKind, hooksFile, hooks, hookTimeout, debug }: NodeActionHooksConfig);
+    /**
+     * Gets the hooks file object.
+     *
+     * @returns {FileObject} File object containing hooks
+     */
+    get hooksFile(): FileObject;
     /**
      * @typedef {object} ActionHooksConfig
      * @property {string} [hooksFile] Path to the hooks file
@@ -30,61 +86,6 @@ export default class ActionHooks extends BrowserActionHooks {
      * @param {DebugFn} debug The debug function.
      * @returns {Promise<ActionHooks|null>} Initialized hook manager or null if no hooks found
      */
-    static "new"(config: {
-        /**
-         * Path to the hooks file
-         */
-        hooksFile?: string | undefined;
-        /**
-         * Name of the hooks class to instantiate
-         */
-        hooksKind?: string | undefined;
-        /**
-         * Pre-instantiated hooks object
-         */
-        hooks?: object | undefined;
-        /**
-         * Timeout for hook execution
-         */
-        timeout?: number | undefined;
-    }, debug: DebugFn): Promise<ActionHooks | null>;
-    /**
-     * Creates a new ActionHook instance.
-     *
-     * @param {NodeActionHooksConfig} config Configuration values describing how to load the hooks.
-     */
-    constructor({ actionKind, hooksFile, hooks, hookTimeout, debug }: NodeActionHooksConfig);
-    /**
-     * Gets the hooks file object.
-     *
-     * @returns {FileObject} File object containing hooks
-     */
-    get hooksFile(): FileObject;
-    #private;
+    static new(config: ActionHooksConfig, debug: DebugFn): Promise<ActionHooks | null>;
 }
-export type DebugFn = (message: string, level?: number, ...args: Array<unknown>) => void;
-export type NodeActionHooksConfig = {
-    /**
-     * Action identifier shared between runner and hooks.
-     */
-    actionKind: string;
-    /**
-     * File handle used to import the hooks module.
-     */
-    hooksFile?: FileObject | undefined;
-    /**
-     * Already-instantiated hooks implementation (skips loading).
-     */
-    hooks?: unknown;
-    /**
-     * Timeout applied to hook execution in milliseconds.
-     */
-    hookTimeout?: number | undefined;
-    /**
-     * Logger to emit diagnostics.
-     */
-    debug: DebugFn;
-};
-import { ActionHooks as BrowserActionHooks } from "../browser/index.js";
-import { FileObject } from "@gesslar/toolkit";
 //# sourceMappingURL=ActionHooks.d.ts.map

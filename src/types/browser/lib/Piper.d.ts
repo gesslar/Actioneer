@@ -1,7 +1,19 @@
 /**
+ * Generic Pipeline - Process items through a series of steps with concurrency control
+ *
+ * This abstraction handles:
+ * - Concurrent processing with configurable limits
+ * - Pipeline of processing steps
+ * - Result categorization (success/warning/error)
+ * - Setup/cleanup lifecycle hooks
+ * - Error handling and reporting
+ */
+import { NotifyClass } from "@gesslar/toolkit";
+/**
  * @import {Tantrum} from "@gesslar/toolkit"
  */
 export default class Piper extends NotifyClass {
+    #private;
     /**
      * Create a Piper instance.
      *
@@ -51,7 +63,22 @@ export default class Piper extends NotifyClass {
         value?: unknown;
         reason?: unknown;
     }>>;
-    #private;
+    /**
+     * Validate settleAll results and throw a combined error when rejected.
+     *
+     * @private
+     * @param {string} message - Context message
+     * @param {Array<unknown>} settled - Results from settleAll
+     * @throws {Tantrum} - If any settled result was rejected
+     */
+    private #processResult;
+    /**
+     * Process a single item through all pipeline steps
+     *
+     * @private
+     * @param {unknown} item - The item to process
+     * @returns {Promise<unknown>} Result from the final step
+     */
+    private #processItem;
 }
-import { NotifyClass } from "@gesslar/toolkit";
 //# sourceMappingURL=Piper.d.ts.map

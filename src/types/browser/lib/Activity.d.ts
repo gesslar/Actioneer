@@ -1,7 +1,6 @@
-/**
- * *
- */
-export type ACTIVITY = number;
+import type { default as ActionBuilder } from "./ActionBuilder.js";
+import type { default as ActionHooks } from "./ActionHooks.js";
+import type { default as ActionWrapper } from "./ActionWrapper.js";
 /**
  * @import {default as ActionBuilder} from "./ActionBuilder.js"
  * @import {default as ActionHooks} from "./ActionHooks.js"
@@ -20,7 +19,7 @@ export type ACTIVITY = number;
  * @property {number} BREAK - Break out of a WHILE/UNTIL if predicate returns true 5
  * @property {number} CONTINUE - Returns to the top of a WHILE/UNTIL if predicate returns true 6
  */
-export const ACTIVITY: Readonly<{
+export declare const ACTIVITY: Readonly<{
     WHILE: 1;
     UNTIL: 2;
     SPLIT: 3;
@@ -29,6 +28,7 @@ export const ACTIVITY: Readonly<{
     CONTINUE: 6;
 }>;
 export default class Activity {
+    #private;
     /**
      * Construct an Activity definition wrapper.
      *
@@ -47,12 +47,12 @@ export default class Activity {
         action: unknown;
         name: string | symbol;
         op: (context: unknown) => unknown | Promise<unknown> | ActionBuilder;
-        kind?: number | undefined;
-        pred?: ((context: unknown) => boolean | Promise<boolean>) | undefined;
-        hooks?: ActionHooks | undefined;
-        splitter?: ((context: unknown) => unknown) | undefined;
-        rejoiner?: ((originalContext: unknown, splitResults: unknown) => unknown) | undefined;
-        wrapper?: ActionWrapper | undefined;
+        kind?: number;
+        pred?: (context: unknown) => boolean | Promise<boolean>;
+        hooks?: ActionHooks;
+        splitter?: (context: unknown) => unknown;
+        rejoiner?: (originalContext: unknown, splitResults: unknown) => unknown;
+        wrapper?: ActionWrapper;
     });
     /**
      * Unique identifier for this activity instance.
@@ -141,9 +141,5 @@ export default class Activity {
      * @returns {ActionHooks?} The hooks instance or null
      */
     get hooks(): ActionHooks | null;
-    #private;
 }
-import type { default as ActionBuilder } from "./ActionBuilder.js";
-import type { default as ActionWrapper } from "./ActionWrapper.js";
-import type { default as ActionHooks } from "./ActionHooks.js";
 //# sourceMappingURL=Activity.d.ts.map
