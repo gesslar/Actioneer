@@ -4,19 +4,19 @@ export type ActionHooksConfig = {
     /**
      * Path to the hooks file
      */
-    hooksFile?: string;
+    hooksFile?: string | undefined;
     /**
      * Name of the hooks class to instantiate
      */
-    hooksKind?: string;
+    hooksKind?: string | undefined;
     /**
      * Pre-instantiated hooks object
      */
-    hooks?: object;
+    hooks?: object | undefined;
     /**
      * Timeout for hook execution
      */
-    timeout?: number;
+    timeout?: number | undefined;
 };
 export type DebugFn = (message: string, level?: number, ...args: Array<unknown>) => void;
 export type NodeActionHooksConfig = {
@@ -27,7 +27,7 @@ export type NodeActionHooksConfig = {
     /**
      * File handle used to import the hooks module.
      */
-    hooksFile?: FileObject;
+    hooksFile?: FileObject | undefined;
     /**
      * Already-instantiated hooks implementation (skips loading).
      */
@@ -35,7 +35,7 @@ export type NodeActionHooksConfig = {
     /**
      * Timeout applied to hook execution in milliseconds.
      */
-    hookTimeout?: number;
+    hookTimeout?: number | undefined;
     /**
      * Logger to emit diagnostics.
      */
@@ -47,9 +47,9 @@ export type NodeActionHooksConfig = {
 /**
  * @typedef {object} NodeActionHooksConfig
  * @property {string} actionKind Action identifier shared between runner and hooks.
- * @property {FileObject} [hooksFile] File handle used to import the hooks module.
+ * @property {FileObject|undefined} [hooksFile] File handle used to import the hooks module.
  * @property {unknown} [hooks] Already-instantiated hooks implementation (skips loading).
- * @property {number} [hookTimeout] Timeout applied to hook execution in milliseconds.
+ * @property {number|undefined} [hookTimeout] Timeout applied to hook execution in milliseconds.
  * @property {DebugFn} debug Logger to emit diagnostics.
  */
 /**
@@ -72,10 +72,10 @@ export default class ActionHooks extends BrowserActionHooks {
     get hooksFile(): FileObject;
     /**
      * @typedef {object} ActionHooksConfig
-     * @property {string} [hooksFile] Path to the hooks file
-     * @property {string} [hooksKind] Name of the hooks class to instantiate
-     * @property {object} [hooks] Pre-instantiated hooks object
-     * @property {number} [timeout] Timeout for hook execution
+     * @property {string|undefined} [hooksFile] Path to the hooks file
+     * @property {string|undefined} [hooksKind] Name of the hooks class to instantiate
+     * @property {object|undefined} [hooks] Pre-instantiated hooks object
+     * @property {number|undefined} [timeout] Timeout for hook execution
      */
     /**
      * Static factory method to create and initialize a hook manager.

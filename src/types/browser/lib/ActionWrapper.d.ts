@@ -11,11 +11,11 @@ export type WrappedActivityConfig = {
     /**
      * Optional loop semantic flags.
      */
-    kind?: number;
+    kind?: number | undefined;
     /**
      * Predicate tied to WHILE/UNTIL semantics.
      */
-    pred?: (context: unknown) => boolean | Promise<boolean>;
+    pred?: ((context: unknown) => boolean | Promise<boolean>) | undefined;
     /**
      * Parent action instance supplied when invoking the op.
      */
@@ -23,7 +23,7 @@ export type WrappedActivityConfig = {
     /**
      * Optional logger reference.
      */
-    debug?: (message: string, level?: number, ...args: Array<unknown>) => void;
+    debug?: ((message: string, level?: number, ...args: Array<unknown>) => void) | undefined;
 };
 /**
  * Type imports
@@ -34,10 +34,10 @@ export type WrappedActivityConfig = {
  * @typedef {object} WrappedActivityConfig
  * @property {string|symbol} name Activity identifier used by hooks/logs.
  * @property {(context: unknown) => unknown|Promise<unknown>|ActionWrapper} op Operation or nested wrapper to execute.
- * @property {number} [kind] Optional loop semantic flags.
- * @property {(context: unknown) => boolean|Promise<boolean>} [pred] Predicate tied to WHILE/UNTIL semantics.
+ * @property {number|undefined} [kind] Optional loop semantic flags.
+ * @property {((context: unknown) => boolean|Promise<boolean>)|undefined} [pred] Predicate tied to WHILE/UNTIL semantics.
  * @property {unknown} [action] Parent action instance supplied when invoking the op.
- * @property {(message: string, level?: number, ...args: Array<unknown>) => void} [debug] Optional logger reference.
+ * @property {((message: string, level?: number, ...args: Array<unknown>) => void)|undefined} [debug] Optional logger reference.
  */
 /**
  * Thin wrapper that materialises {@link Activity} instances on demand.
@@ -51,14 +51,14 @@ export default class ActionWrapper {
      * @param {Map<string|symbol, WrappedActivityConfig>} init.activities - Registered activities.
      * @param {(message: string, level?: number, ...args: Array<unknown>) => void} init.debug - Logger.
      * @param {import("./ActionHooks.js").default?} init.hooks - Optional hooks instance.
-     * @param {((context: unknown) => unknown|Promise<unknown>)|null} [init.done] - Optional done callback.
+     * @param {((context: unknown) => unknown|Promise<unknown>)|null|undefined} [init.done] - Optional done callback.
      * @param {unknown} [init.action] - Optional parent action instance.
      */
     constructor({ activities, hooks, debug, done: doneCallback, action }: {
         activities: Map<string | symbol, WrappedActivityConfig>;
         debug: (message: string, level?: number, ...args: Array<unknown>) => void;
         hooks: import("./ActionHooks.js").default | null;
-        done?: ((context: unknown) => unknown | Promise<unknown>) | null;
+        done?: ((context: unknown) => unknown | Promise<unknown>) | null | undefined;
         action?: unknown;
     });
     /**

@@ -10,17 +10,17 @@ export type ActionBuilderAction = {
     /**
      * - Optional tag to reuse when reconstructing builders.
      */
-    tag?: symbol;
+    tag?: symbol | undefined;
 };
 export type ActionBuilderConfig = {
     /**
      * - Optional tag for the builder instance.
      */
-    tag?: symbol;
+    tag?: symbol | undefined;
     /**
      * - Logger used by the pipeline internals.
      */
-    debug?: DebugFn;
+    debug?: DebugFn | undefined;
 };
 export type ActivityDefinition = {
     /**
@@ -42,11 +42,11 @@ export type ActivityDefinition = {
     /**
      * - Optional kind flags from {@link ACTIVITY}.
      */
-    kind?: number;
+    kind?: number | undefined;
     /**
      * - Loop predicate.
      */
-    pred?: (context: unknown) => boolean | Promise<boolean>;
+    pred?: ((context: unknown) => boolean | Promise<boolean>) | undefined;
 };
 export type ActionFunction = (context: unknown) => unknown | Promise<unknown>;
 /**
@@ -58,19 +58,19 @@ export type ActionFunction = (context: unknown) => unknown | Promise<unknown>;
  *
  * @typedef {object} ActionBuilderAction
  * @property {(builder: ActionBuilder) => void} setup - Function invoked during {@link ActionBuilder} to register activities.
- * @property {symbol} [tag] - Optional tag to reuse when reconstructing builders.
+ * @property {symbol|undefined} [tag] - Optional tag to reuse when reconstructing builders.
  *
  * @typedef {object} ActionBuilderConfig
- * @property {symbol} [tag] - Optional tag for the builder instance.
- * @property {DebugFn} [debug] - Logger used by the pipeline internals.
+ * @property {symbol|undefined} [tag] - Optional tag for the builder instance.
+ * @property {DebugFn|undefined} [debug] - Logger used by the pipeline internals.
  *
  * @typedef {object} ActivityDefinition
  * @property {ActionBuilderAction|null} action - Parent action instance when available.
  * @property {DebugFn|null} debug - Logger function.
  * @property {string|symbol} name - Activity identifier.
  * @property {ActionFunction|import("./ActionWrapper.js").default} op - Operation to execute.
- * @property {number} [kind] - Optional kind flags from {@link ACTIVITY}.
- * @property {(context: unknown) => boolean|Promise<boolean>} [pred] - Loop predicate.
+ * @property {number|undefined} [kind] - Optional kind flags from {@link ACTIVITY}.
+ * @property {((context: unknown) => boolean|Promise<boolean>)|undefined} [pred] - Loop predicate.
  *
  * @typedef {(context: unknown) => unknown|Promise<unknown>} ActionFunction
  */
@@ -329,13 +329,6 @@ export default class ActionBuilder {
      * @returns {ActionBuilder} The builder instance for chaining.
      */
     done(callback: ActionFunction): ActionBuilder;
-    /**
-     * Validates that an activity name has not been reused.
-     *
-     * @private
-     * @param {string|symbol} name Activity identifier.
-     */
-    private #dupeActivityCheck;
     /**
      * Finalises the builder and returns a payload that can be consumed by the
      * runner.

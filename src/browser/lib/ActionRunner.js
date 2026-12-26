@@ -13,7 +13,7 @@ import Piper from "./Piper.js"
  * @typedef {(message: string, level?: number, ...args: Array<unknown>) => void} DebugFn
  *
  * @typedef {object} ActionRunnerOptions
- * @property {DebugFn} [debug] Logger function.
+ * @property {DebugFn|undefined} [debug] Logger function.
  */
 
 /**
@@ -71,7 +71,6 @@ export default class ActionRunner extends Piper {
    * otherwise the resolved hooks would not yet exist when setup runs.
    *
    * @returns {Promise<import("./ActionWrapper.js").default>} The built wrapper.
-   * @private
    */
   async #ensureBuilt() {
     if(!this.#actionWrapper)
@@ -86,7 +85,6 @@ export default class ActionRunner extends Piper {
    *
    * @param {unknown} ctx - Value passed by {@link Piper#pipe} (the items array).
    * @returns {Promise<void>}
-   * @private
    */
   async #setupHooks(ctx) {
     const wrapper = await this.#ensureBuilt()
@@ -104,7 +102,6 @@ export default class ActionRunner extends Piper {
    *
    * @param {unknown} ctx - Value passed by {@link Piper#pipe} (the items array).
    * @returns {Promise<void>}
-   * @private
    */
   async #cleanupHooks(ctx) {
     const wrapper = await this.#ensureBuilt()
@@ -283,7 +280,6 @@ export default class ActionRunner extends Piper {
    * @param {boolean} [parallel] Whether to use parallel execution (via pipe() instead of run()). Default: false.
    * @returns {Promise<unknown>} Resolved activity result.
    * @throws {Sass} If the operation kind is invalid, or if SPLIT activity lacks splitter/rejoiner.
-   * @private
    */
   async #execute(activity, context, parallel=false) {
     // What kind of op are we looking at? Is it a function?
@@ -353,7 +349,6 @@ export default class ActionRunner extends Piper {
    * @param {import("./Activity.js").default} activity Activity currently executing.
    * @param {unknown} context Current pipeline context.
    * @returns {Promise<boolean>} True when the predicate condition is met.
-   * @private
    */
   async #evalPredicate(activity, context) {
     Valid.type(activity?.pred, "Function")

@@ -63,22 +63,5 @@ export default class Piper extends NotifyClass {
         value?: unknown;
         reason?: unknown;
     }>>;
-    /**
-     * Validate settleAll results and throw a combined error when rejected.
-     *
-     * @private
-     * @param {string} message - Context message
-     * @param {Array<unknown>} settled - Results from settleAll
-     * @throws {Tantrum} - If any settled result was rejected
-     */
-    private #processResult;
-    /**
-     * Process a single item through all pipeline steps
-     *
-     * @private
-     * @param {unknown} item - The item to process
-     * @returns {Promise<unknown>} Result from the final step
-     */
-    private #processItem;
 }
 //# sourceMappingURL=Piper.d.ts.map

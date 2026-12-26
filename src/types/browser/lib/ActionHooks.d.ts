@@ -12,7 +12,7 @@ export type ActionHooksConfig = {
     /**
      * - Timeout applied to hook execution in milliseconds.
      */
-    hookTimeout?: number;
+    hookTimeout?: number | undefined;
     /**
      * - Logger to emit diagnostics.
      */
@@ -27,7 +27,7 @@ export type ActionHooksConfig = {
  * @typedef {object} ActionHooksConfig
  * @property {string} actionKind - Action identifier shared between runner and hooks.
  * @property {object|Function|null} hooks - Pre-instantiated hooks object, a constructor to instantiate, or null.
- * @property {number} [hookTimeout] - Timeout applied to hook execution in milliseconds.
+ * @property {number|undefined} [hookTimeout] - Timeout applied to hook execution in milliseconds.
  * @property {DebugFn} debug - Logger to emit diagnostics.
  */
 /**
