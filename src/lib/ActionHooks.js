@@ -8,9 +8,9 @@ import {ActionHooks as BrowserActionHooks} from "../browser/index.js"
 /**
  * @typedef {object} NodeActionHooksConfig
  * @property {string} actionKind Action identifier shared between runner and hooks.
- * @property {FileObject} [hooksFile] File handle used to import the hooks module.
+ * @property {FileObject|undefined} [hooksFile] File handle used to import the hooks module.
  * @property {unknown} [hooks] Already-instantiated hooks implementation (skips loading).
- * @property {number} [hookTimeout] Timeout applied to hook execution in milliseconds.
+ * @property {number|undefined} [hookTimeout] Timeout applied to hook execution in milliseconds.
  * @property {DebugFn} debug Logger to emit diagnostics.
  */
 
@@ -43,10 +43,10 @@ export default class ActionHooks extends BrowserActionHooks {
 
   /**
    * @typedef {object} ActionHooksConfig
-   * @property {string} [hooksFile] Path to the hooks file
-   * @property {string} [hooksKind] Name of the hooks class to instantiate
-   * @property {object} [hooks] Pre-instantiated hooks object
-   * @property {number} [timeout] Timeout for hook execution
+   * @property {string|undefined} [hooksFile] Path to the hooks file
+   * @property {string|undefined} [hooksKind] Name of the hooks class to instantiate
+   * @property {object|undefined} [hooks] Pre-instantiated hooks object
+   * @property {number|undefined} [timeout] Timeout for hook execution
    */
 
   /**

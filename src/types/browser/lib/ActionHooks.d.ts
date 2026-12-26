@@ -1,3 +1,23 @@
+export type DebugFn = (message: string, level?: number, ...args: Array<unknown>) => void;
+export type HookModule = Record<string, (context: unknown) => Promise<unknown> | unknown>;
+export type ActionHooksConfig = {
+    /**
+     * - Action identifier shared between runner and hooks.
+     */
+    actionKind: string;
+    /**
+     * - Pre-instantiated hooks object, a constructor to instantiate, or null.
+     */
+    hooks: object | Function | null;
+    /**
+     * - Timeout applied to hook execution in milliseconds.
+     */
+    hookTimeout?: number | undefined;
+    /**
+     * - Logger to emit diagnostics.
+     */
+    debug: DebugFn;
+};
 /**
  * @typedef {(message: string, level?: number, ...args: Array<unknown>) => void} DebugFn
  */
@@ -7,7 +27,7 @@
  * @typedef {object} ActionHooksConfig
  * @property {string} actionKind - Action identifier shared between runner and hooks.
  * @property {object|Function|null} hooks - Pre-instantiated hooks object, a constructor to instantiate, or null.
- * @property {number} [hookTimeout] - Timeout applied to hook execution in milliseconds.
+ * @property {number|undefined} [hookTimeout] - Timeout applied to hook execution in milliseconds.
  * @property {DebugFn} debug - Logger to emit diagnostics.
  */
 /**
@@ -18,15 +38,7 @@
  * Browser version: Requires pre-instantiated hooks. File-based loading is not supported.
  */
 export default class ActionHooks {
-    /**
-     * Static factory method to create and initialize a hook manager.
-     * Browser version: Only works with pre-instantiated hooks passed via config.hooks.
-     *
-     * @param {ActionHooksConfig} config - Configuration object with hooks property
-     * @param {DebugFn} debug - The debug function.
-     * @returns {Promise<ActionHooks?>} Initialized hook manager or null if no hooks provided
-     */
-    static "new"(config: ActionHooksConfig, debug: DebugFn): Promise<ActionHooks | null>;
+    #private;
     /**
      * Creates a new ActionHook instance.
      *
@@ -66,6 +78,15 @@ export default class ActionHooks {
      */
     get cleanup(): (args: object) => unknown;
     /**
+     * Static factory method to create and initialize a hook manager.
+     * Browser version: Only works with pre-instantiated hooks passed via config.hooks.
+     *
+     * @param {ActionHooksConfig} config - Configuration object with hooks property
+     * @param {DebugFn} debug - The debug function.
+     * @returns {Promise<ActionHooks?>} Initialized hook manager or null if no hooks provided
+     */
+    static new(config: ActionHooksConfig, debug: DebugFn): Promise<ActionHooks | null>;
+    /**
      * Invoke a dynamically-named hook such as `before$foo`.
      *
      * @param {string} kind - Hook namespace.
@@ -75,26 +96,5 @@ export default class ActionHooks {
      * @returns {Promise<void>}
      */
     callHook(kind: string, activityName: string | symbol, oldContext: unknown, newContext: unknown): Promise<void>;
-    #private;
 }
-export type DebugFn = (message: string, level?: number, ...args: Array<unknown>) => void;
-export type HookModule = Record<string, (context: unknown) => Promise<unknown> | unknown>;
-export type ActionHooksConfig = {
-    /**
-     * - Action identifier shared between runner and hooks.
-     */
-    actionKind: string;
-    /**
-     * - Pre-instantiated hooks object, a constructor to instantiate, or null.
-     */
-    hooks: object | Function | null;
-    /**
-     * - Timeout applied to hook execution in milliseconds.
-     */
-    hookTimeout?: number | undefined;
-    /**
-     * - Logger to emit diagnostics.
-     */
-    debug: DebugFn;
-};
 //# sourceMappingURL=ActionHooks.d.ts.map

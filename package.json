@@ -5,7 +5,7 @@
     "name": "gesslar",
     "url": "https://gesslar.dev"
   },
-  "version": "3.1.1",
+  "version": "3.1.2",
   "license": "0BSD",
   "homepage": "https://github.com/gesslar/toolkit#readme",
   "repository": {
@@ -53,6 +53,7 @@
     "types": "node -e \"require('fs').rmSync('types',{recursive:true,force:true});\" && tsc -p tsconfig.types.json",
     "submit": "npm publish --access public --//registry.npmjs.org/:_authToken=\"${NPM_ACCESS_TOKEN}\"",
     "update": "npx -y npm-check-updates -u && npm install",
+    "check": "npx -y npm-check-updates",
     "test": "node --test tests/**/*.test.js",
     "test:browser": "node --test tests/browser/*.test.js",
     "test:node": "node --test tests/node/*.test.js",
@@ -62,14 +63,16 @@
     "major": "npm version major"
   },
   "dependencies": {
-    "@gesslar/toolkit": "^6.0.3"
+    "@gesslar/toolkit": "^6.0.6"
   },
   "devDependencies": {
-    "@gesslar/uglier": "^2.4.1",
-    "eslint": "^10.5.0",
-    "typescript": "^7.0.2"
+    "@gesslar/uglier": "^2.4.2",
+    "eslint": "^10.17.0",
+    "typescript": "^7.1.2"
   },
-  "allowScripts": {
-    "@gesslar/toolkit@6.0.3": true
+  "overrides": {
+    "eslint-plugin-jsdoc": {
+      "typescript": "^6.0.3"
+    }
   }
 }

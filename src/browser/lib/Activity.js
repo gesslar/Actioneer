@@ -6,6 +6,8 @@ import {Data} from "@gesslar/toolkit"
  * @import {default as ActionWrapper} from "./ActionWrapper.js"
  **/
 
+/** @typedef {number} ACTIVITY */
+
 /**
  * Activity bit flags recognised by the builder. The flag decides
  * loop semantics for an activity.
@@ -59,12 +61,12 @@ export default class Activity {
    * @param {unknown} init.action - Parent action instance
    * @param {string|symbol} init.name - Activity identifier
    * @param {(context: unknown) => unknown|Promise<unknown>|ActionBuilder} init.op - Operation to execute
-   * @param {number} [init.kind] - Optional loop semantics flags
-   * @param {(context: unknown) => boolean|Promise<boolean>} [init.pred] - Optional predicate for WHILE/UNTIL
-   * @param {ActionHooks} [init.hooks] - Optional hooks instance
-   * @param {(context: unknown) => unknown} [init.splitter] - Optional splitter function for SPLIT activities
-   * @param {(originalContext: unknown, splitResults: unknown) => unknown} [init.rejoiner] - Optional rejoiner function for SPLIT activities
-   * @param {ActionWrapper} [init.wrapper] - Optional wrapper containing this activity
+   * @param {number|undefined} [init.kind] - Optional loop semantics flags
+   * @param {((context: unknown) => boolean|Promise<boolean>)|undefined} [init.pred] - Optional predicate for WHILE/UNTIL
+   * @param {ActionHooks|undefined} [init.hooks] - Optional hooks instance
+   * @param {((context: unknown) => unknown)|undefined} [init.splitter] - Optional splitter function for SPLIT activities
+   * @param {((originalContext: unknown, splitResults: unknown) => unknown)|undefined} [init.rejoiner] - Optional rejoiner function for SPLIT activities
+   * @param {ActionWrapper|undefined} [init.wrapper] - Optional wrapper containing this activity
    */
   constructor({action,name,op,kind,pred,hooks,splitter,rejoiner,wrapper}) {
     this.#action = action

@@ -1,3 +1,11 @@
+import Piper from "./Piper.js";
+export type DebugFn = (message: string, level?: number, ...args: Array<unknown>) => void;
+export type ActionRunnerOptions = {
+    /**
+     * Logger function.
+     */
+    debug?: DebugFn | undefined;
+};
 /**
  * Types
  *
@@ -8,7 +16,7 @@
  * @typedef {(message: string, level?: number, ...args: Array<unknown>) => void} DebugFn
  *
  * @typedef {object} ActionRunnerOptions
- * @property {DebugFn} [debug] Logger function.
+ * @property {DebugFn|undefined} [debug] Logger function.
  */
 /**
  * Orchestrates execution of {@link ActionBuilder}-produced pipelines.
@@ -18,6 +26,7 @@
  * context object under `result.value` that can be replaced or enriched.
  */
 export default class ActionRunner extends Piper {
+    #private;
     /**
      * Instantiate a runner over an optional action wrapper.
      *
@@ -37,14 +46,6 @@ export default class ActionRunner extends Piper {
      * @throws {Tantrum} When both an activity and the done callback fail.
      */
     run(context: unknown, parentWrapper?: import("./ActionWrapper.js").default | null): Promise<unknown>;
-    #private;
+    toString(): string;
 }
-export type DebugFn = (message: string, level?: number, ...args: Array<unknown>) => void;
-export type ActionRunnerOptions = {
-    /**
-     * Logger function.
-     */
-    debug?: DebugFn | undefined;
-};
-import Piper from "./Piper.js";
 //# sourceMappingURL=ActionRunner.d.ts.map

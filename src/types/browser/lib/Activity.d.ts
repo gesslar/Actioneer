@@ -1,12 +1,13 @@
-/**
- * *
- */
+import type { default as ActionBuilder } from "./ActionBuilder.js";
+import type { default as ActionHooks } from "./ActionHooks.js";
+import type { default as ActionWrapper } from "./ActionWrapper.js";
 export type ACTIVITY = number;
 /**
  * @import {default as ActionBuilder} from "./ActionBuilder.js"
  * @import {default as ActionHooks} from "./ActionHooks.js"
  * @import {default as ActionWrapper} from "./ActionWrapper.js"
  **/
+/** @typedef {number} ACTIVITY */
 /**
  * Activity bit flags recognised by the builder. The flag decides
  * loop semantics for an activity.
@@ -20,7 +21,7 @@ export type ACTIVITY = number;
  * @property {number} BREAK - Break out of a WHILE/UNTIL if predicate returns true 5
  * @property {number} CONTINUE - Returns to the top of a WHILE/UNTIL if predicate returns true 6
  */
-export const ACTIVITY: Readonly<{
+export declare const ACTIVITY: Readonly<{
     WHILE: 1;
     UNTIL: 2;
     SPLIT: 3;
@@ -29,6 +30,7 @@ export const ACTIVITY: Readonly<{
     CONTINUE: 6;
 }>;
 export default class Activity {
+    #private;
     /**
      * Construct an Activity definition wrapper.
      *
@@ -36,12 +38,12 @@ export default class Activity {
      * @param {unknown} init.action - Parent action instance
      * @param {string|symbol} init.name - Activity identifier
      * @param {(context: unknown) => unknown|Promise<unknown>|ActionBuilder} init.op - Operation to execute
-     * @param {number} [init.kind] - Optional loop semantics flags
-     * @param {(context: unknown) => boolean|Promise<boolean>} [init.pred] - Optional predicate for WHILE/UNTIL
-     * @param {ActionHooks} [init.hooks] - Optional hooks instance
-     * @param {(context: unknown) => unknown} [init.splitter] - Optional splitter function for SPLIT activities
-     * @param {(originalContext: unknown, splitResults: unknown) => unknown} [init.rejoiner] - Optional rejoiner function for SPLIT activities
-     * @param {ActionWrapper} [init.wrapper] - Optional wrapper containing this activity
+     * @param {number|undefined} [init.kind] - Optional loop semantics flags
+     * @param {((context: unknown) => boolean|Promise<boolean>)|undefined} [init.pred] - Optional predicate for WHILE/UNTIL
+     * @param {ActionHooks|undefined} [init.hooks] - Optional hooks instance
+     * @param {((context: unknown) => unknown)|undefined} [init.splitter] - Optional splitter function for SPLIT activities
+     * @param {((originalContext: unknown, splitResults: unknown) => unknown)|undefined} [init.rejoiner] - Optional rejoiner function for SPLIT activities
+     * @param {ActionWrapper|undefined} [init.wrapper] - Optional wrapper containing this activity
      */
     constructor({ action, name, op, kind, pred, hooks, splitter, rejoiner, wrapper }: {
         action: unknown;
@@ -141,9 +143,5 @@ export default class Activity {
      * @returns {ActionHooks?} The hooks instance or null
      */
     get hooks(): ActionHooks | null;
-    #private;
 }
-import type { default as ActionBuilder } from "./ActionBuilder.js";
-import type { default as ActionWrapper } from "./ActionWrapper.js";
-import type { default as ActionHooks } from "./ActionHooks.js";
 //# sourceMappingURL=Activity.d.ts.map
