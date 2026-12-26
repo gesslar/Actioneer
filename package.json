@@ -63,7 +63,7 @@
     "major": "npm version major"
   },
   "dependencies": {
-    "@gesslar/toolkit": "^6.0.5"
+    "@gesslar/toolkit": "^6.0.6"
   },
   "devDependencies": {
     "@gesslar/uglier": "^2.4.2",
@@ -74,8 +74,5 @@
     "eslint-plugin-jsdoc": {
       "typescript": "^6.0.3"
     }
-  },
-  "allowScripts": {
-    "@gesslar/toolkit@6.0.5": true
   }
 }
